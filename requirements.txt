@@ -1,0 +1,24 @@
+# EMA Crossover Trading Bot - Core Dependencies
+# Install with: pip install -r requirements.txt
+
+# OpenAlgo SDK
+openalgo>=0.1.0
+
+# Data analysis
+pandas>=1.5.0
+numpy>=1.24.0
+
+# Job scheduling
+apscheduler>=3.10.0
+
+# Timezone handling
+pytz>=2023.3
+
+# Environment variables
+python-dotenv>=1.0.0
+
+# Logging (built-in, but for completeness)
+# logging - included in Python standard library
+
+# Optional: For better performance
+# numba>=0.57.0  # JIT compilation for numerical functions
