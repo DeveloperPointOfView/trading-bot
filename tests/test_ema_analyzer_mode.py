@@ -20,28 +20,12 @@ from datetime import datetime
 import pytz
 
 # Import the bot modules
-from src.ema_analyzer_mode import OpenAlgoClient, EMAAnalyzerBot
+from backend.main import OpenAlgoClient, EMAAnalyzerBot
 
 
 # ============================================================================
 # FIXTURES
 # ============================================================================
-
-@pytest.fixture
-def mock_env_vars(monkeypatch):
-    """Set up mock environment variables"""
-    monkeypatch.setenv("OPENALGO_API_KEY", "test-api-key-12345")
-    monkeypatch.setenv("OPENALGO_API_HOST", "http://test-openalgo.local:5000")
-    monkeypatch.setenv("SYMBOL", "RELIANCE")
-    monkeypatch.setenv("EXCHANGE", "NSE")
-    monkeypatch.setenv("SHORT_EMA", "9")
-    monkeypatch.setenv("LONG_EMA", "21")
-    monkeypatch.setenv("QUANTITY", "10")
-    monkeypatch.setenv("PRODUCT", "MIS")
-    monkeypatch.setenv("INTERVAL", "15m")
-    monkeypatch.setenv("REFRESH_SECONDS", "120")
-    monkeypatch.setenv("HISTORY_DAYS", "3")
-
 
 @pytest.fixture
 def mock_openalgo_client():
@@ -399,13 +383,26 @@ def test_get_historical_data_error(mock_openalgo_client):
 # TEST: EMAAnalyzerBot - Initialization
 # ============================================================================
 
-@patch('src.ema_analyzer_mode.OpenAlgoClient')
-def test_ema_analyzer_bot_initialization(mock_client_class, mock_env_vars):
+@patch('backend.main.OpenAlgoClient')
+def test_ema_analyzer_bot_initialization(mock_client_class):
     """Test EMAAnalyzerBot initialization"""
+    config = {
+        "OPENALGO_API_KEY": "test-api-key-12345",
+        "OPENALGO_API_HOST": "http://test-openalgo.local:5000",
+        "SYMBOL": "RELIANCE",
+        "EXCHANGE": "NSE",
+        "SHORT_EMA": "9",
+        "LONG_EMA": "21",
+        "QUANTITY": "10",
+        "PRODUCT": "MIS",
+        "INTERVAL": "15m",
+        "REFRESH_SECONDS": "120",
+        "HISTORY_DAYS": "3"
+    }
     mock_client_instance = Mock()
     mock_client_class.return_value = mock_client_instance
     
-    bot = EMAAnalyzerBot()
+    bot = EMAAnalyzerBot(config=config)
     
     assert bot.symbol == "RELIANCE"
     assert bot.exchange == "NSE"
@@ -419,7 +416,7 @@ def test_ema_analyzer_bot_initialization(mock_client_class, mock_env_vars):
     assert bot.current_position is None
 
 
-@patch('src.ema_analyzer_mode.OpenAlgoClient')
+@patch('backend.main.OpenAlgoClient')
 def test_ema_analyzer_bot_default_values(mock_client_class, monkeypatch):
     """Test EMAAnalyzerBot with default environment values"""
     # Clear all env vars to get true defaults
@@ -452,8 +449,8 @@ def test_ema_analyzer_bot_default_values(mock_client_class, monkeypatch):
 # TEST: EMAAnalyzerBot - EMA Calculation
 # ============================================================================
 
-@patch('src.ema_analyzer_mode.OpenAlgoClient')
-def test_calculate_ema(mock_client_class, mock_env_vars):
+@patch('backend.main.OpenAlgoClient')
+def test_calculate_ema(mock_client_class):
     """Test EMA calculation with sufficient data"""
     mock_client_instance = Mock()
     mock_client_class.return_value = mock_client_instance
@@ -474,8 +471,8 @@ def test_calculate_ema(mock_client_class, mock_env_vars):
     assert isinstance(long_ema, float)
 
 
-@patch('src.ema_analyzer_mode.OpenAlgoClient')
-def test_calculate_ema_insufficient_data(mock_client_class, mock_env_vars):
+@patch('backend.main.OpenAlgoClient')
+def test_calculate_ema_insufficient_data(mock_client_class):
     """Test EMA calculation with insufficient data points"""
     mock_client_instance = Mock()
     mock_client_class.return_value = mock_client_instance
@@ -489,8 +486,8 @@ def test_calculate_ema_insufficient_data(mock_client_class, mock_env_vars):
     assert result is None
 
 
-@patch('src.ema_analyzer_mode.OpenAlgoClient')
-def test_calculate_ema_exact_period(mock_client_class, mock_env_vars):
+@patch('backend.main.OpenAlgoClient')
+def test_calculate_ema_exact_period(mock_client_class):
     """Test EMA calculation with exact period length"""
     mock_client_instance = Mock()
     mock_client_class.return_value = mock_client_instance
@@ -509,8 +506,8 @@ def test_calculate_ema_exact_period(mock_client_class, mock_env_vars):
 # TEST: EMAAnalyzerBot - Crossover Detection
 # ============================================================================
 
-@patch('src.ema_analyzer_mode.OpenAlgoClient')
-def test_detect_crossover_bullish(mock_client_class, mock_env_vars):
+@patch('backend.main.OpenAlgoClient')
+def test_detect_crossover_bullish(mock_client_class):
     """Test detection of bullish crossover"""
     mock_client_instance = Mock()
     mock_client_class.return_value = mock_client_instance
@@ -525,8 +522,8 @@ def test_detect_crossover_bullish(mock_client_class, mock_env_vars):
     assert signal == 'BUY'  # Bullish crossover
 
 
-@patch('src.ema_analyzer_mode.OpenAlgoClient')
-def test_detect_crossover_bearish(mock_client_class, mock_env_vars):
+@patch('backend.main.OpenAlgoClient')
+def test_detect_crossover_bearish(mock_client_class):
     """Test detection of bearish crossover"""
     mock_client_instance = Mock()
     mock_client_class.return_value = mock_client_instance
@@ -541,8 +538,8 @@ def test_detect_crossover_bearish(mock_client_class, mock_env_vars):
     assert signal == 'SELL'  # Bearish crossover
 
 
-@patch('src.ema_analyzer_mode.OpenAlgoClient')
-def test_detect_crossover_no_signal(mock_client_class, mock_env_vars):
+@patch('backend.main.OpenAlgoClient')
+def test_detect_crossover_no_signal(mock_client_class):
     """Test when no crossover detected"""
     mock_client_instance = Mock()
     mock_client_class.return_value = mock_client_instance
@@ -557,8 +554,8 @@ def test_detect_crossover_no_signal(mock_client_class, mock_env_vars):
     assert signal is None  # No crossover
 
 
-@patch('src.ema_analyzer_mode.OpenAlgoClient')
-def test_detect_crossover_insufficient_data(mock_client_class, mock_env_vars):
+@patch('backend.main.OpenAlgoClient')
+def test_detect_crossover_insufficient_data(mock_client_class):
     """Test crossover detection with insufficient data"""
     mock_client_instance = Mock()
     mock_client_class.return_value = mock_client_instance
@@ -573,8 +570,8 @@ def test_detect_crossover_insufficient_data(mock_client_class, mock_env_vars):
     assert signal is None
 
 
-@patch('src.ema_analyzer_mode.OpenAlgoClient')
-def test_detect_crossover_from_below(mock_client_class, mock_env_vars):
+@patch('backend.main.OpenAlgoClient')
+def test_detect_crossover_from_below(mock_client_class):
     """Test bullish crossover from below"""
     mock_client_instance = Mock()
     mock_client_class.return_value = mock_client_instance
@@ -593,8 +590,8 @@ def test_detect_crossover_from_below(mock_client_class, mock_env_vars):
 # TEST: EMAAnalyzerBot - Market Hours
 # ============================================================================
 
-@patch('src.ema_analyzer_mode.OpenAlgoClient')
-def test_is_market_hours_during_trading(mock_client_class, mock_env_vars):
+@patch('backend.main.OpenAlgoClient')
+def test_is_market_hours_during_trading(mock_client_class):
     """Test market hours check during trading time"""
     mock_client_instance = Mock()
     mock_client_class.return_value = mock_client_instance
@@ -602,7 +599,7 @@ def test_is_market_hours_during_trading(mock_client_class, mock_env_vars):
     bot = EMAAnalyzerBot()
     
     # Mock current time to 10:00 AM IST (within market hours)
-    with patch('src.ema_analyzer_mode.datetime') as mock_datetime:
+    with patch('backend.main.datetime') as mock_datetime:
         tz = pytz.timezone('Asia/Kolkata')
         mock_now = tz.localize(datetime(2024, 1, 15, 10, 0, 0))  # Monday 10:00 AM
         mock_datetime.now.return_value = mock_now
@@ -611,8 +608,8 @@ def test_is_market_hours_during_trading(mock_client_class, mock_env_vars):
         assert result is True
 
 
-@patch('src.ema_analyzer_mode.OpenAlgoClient')
-def test_is_market_hours_before_market(mock_client_class, mock_env_vars):
+@patch('backend.main.OpenAlgoClient')
+def test_is_market_hours_before_market(mock_client_class):
     """Test market hours check before market opens"""
     mock_client_instance = Mock()
     mock_client_class.return_value = mock_client_instance
@@ -620,7 +617,7 @@ def test_is_market_hours_before_market(mock_client_class, mock_env_vars):
     bot = EMAAnalyzerBot()
     
     # Mock current time to 8:00 AM IST (before market)
-    with patch('src.ema_analyzer_mode.datetime') as mock_datetime:
+    with patch('backend.main.datetime') as mock_datetime:
         tz = pytz.timezone('Asia/Kolkata')
         mock_now = tz.localize(datetime(2024, 1, 15, 8, 0, 0))  # Monday 8:00 AM
         mock_datetime.now.return_value = mock_now
@@ -629,8 +626,8 @@ def test_is_market_hours_before_market(mock_client_class, mock_env_vars):
         assert result is False
 
 
-@patch('src.ema_analyzer_mode.OpenAlgoClient')
-def test_is_market_hours_after_market(mock_client_class, mock_env_vars):
+@patch('backend.main.OpenAlgoClient')
+def test_is_market_hours_after_market(mock_client_class):
     """Test market hours check after market closes"""
     mock_client_instance = Mock()
     mock_client_class.return_value = mock_client_instance
@@ -638,7 +635,7 @@ def test_is_market_hours_after_market(mock_client_class, mock_env_vars):
     bot = EMAAnalyzerBot()
     
     # Mock current time to 4:00 PM IST (after market)
-    with patch('src.ema_analyzer_mode.datetime') as mock_datetime:
+    with patch('backend.main.datetime') as mock_datetime:
         tz = pytz.timezone('Asia/Kolkata')
         mock_now = tz.localize(datetime(2024, 1, 15, 16, 0, 0))  # Monday 4:00 PM
         mock_datetime.now.return_value = mock_now
@@ -647,8 +644,8 @@ def test_is_market_hours_after_market(mock_client_class, mock_env_vars):
         assert result is False
 
 
-@patch('src.ema_analyzer_mode.OpenAlgoClient')
-def test_is_market_hours_weekend(mock_client_class, mock_env_vars):
+@patch('backend.main.OpenAlgoClient')
+def test_is_market_hours_weekend(mock_client_class):
     """Test market hours check on weekend"""
     mock_client_instance = Mock()
     mock_client_class.return_value = mock_client_instance
@@ -656,7 +653,7 @@ def test_is_market_hours_weekend(mock_client_class, mock_env_vars):
     bot = EMAAnalyzerBot()
     
     # Mock current time to Saturday 10:00 AM IST
-    with patch('src.ema_analyzer_mode.datetime') as mock_datetime:
+    with patch('backend.main.datetime') as mock_datetime:
         tz = pytz.timezone('Asia/Kolkata')
         mock_now = tz.localize(datetime(2024, 1, 13, 10, 0, 0))  # Saturday 10:00 AM
         mock_datetime.now.return_value = mock_now
@@ -669,44 +666,46 @@ def test_is_market_hours_weekend(mock_client_class, mock_env_vars):
 # TEST: Configuration Validation
 # ============================================================================
 
-@patch('src.ema_analyzer_mode.OpenAlgoClient')
+@patch('backend.main.OpenAlgoClient')
 def test_invalid_ema_periods(mock_client_class, monkeypatch):
     """Test that short EMA must be less than long EMA"""
-    monkeypatch.setenv("OPENALGO_API_KEY", "test-key")
-    monkeypatch.setenv("OPENALGO_API_HOST", "http://localhost:5000")
-    monkeypatch.setenv("SHORT_EMA", "21")  # Same as long
-    monkeypatch.setenv("LONG_EMA", "21")
-    
+    config = {
+        "OPENALGO_API_KEY": "test-key",
+        "OPENALGO_API_HOST": "http://localhost:5000",
+        "SHORT_EMA": "21",
+        "LONG_EMA": "21"
+    }
     mock_client_instance = Mock()
     mock_client_class.return_value = mock_client_instance
     
     # Bot should still initialize (validation is optional)
-    bot = EMAAnalyzerBot()
+    bot = EMAAnalyzerBot(config=config)
     assert bot.short_ema == 21
     assert bot.long_ema == 21
 
 
-@patch('src.ema_analyzer_mode.OpenAlgoClient')
+@patch('backend.main.OpenAlgoClient')
 def test_invalid_quantity(mock_client_class, monkeypatch):
     """Test handling of invalid quantity"""
-    monkeypatch.setenv("OPENALGO_API_KEY", "test-key")
-    monkeypatch.setenv("OPENALGO_API_HOST", "http://localhost:5000")
-    monkeypatch.setenv("QUANTITY", "invalid")
-    
+    config = {
+        "OPENALGO_API_KEY": "test-key",
+        "OPENALGO_API_HOST": "http://localhost:5000",
+        "QUANTITY": "invalid"
+    }
     mock_client_instance = Mock()
     mock_client_class.return_value = mock_client_instance
     
     # Bot should raise ValueError for invalid quantity
     with pytest.raises(ValueError):
-        bot = EMAAnalyzerBot()
+        EMAAnalyzerBot(config=config)
 
 
 # ============================================================================
 # TEST: Position Tracking
 # ============================================================================
 
-@patch('src.ema_analyzer_mode.OpenAlgoClient')
-def test_position_state_initialization(mock_client_class, mock_env_vars):
+@patch('backend.main.OpenAlgoClient')
+def test_position_state_initialization(mock_client_class):
     """Test that position state is properly initialized"""
     mock_client_instance = Mock()
     mock_client_class.return_value = mock_client_instance

@@ -1,19 +1,12 @@
-# Environment and Credentials
-.env
-.env.local
-.env.*.local
-
-# API Keys and Secrets
-*.pem
-*.key
-*.cert
-secrets.json
-
-# Python
+# Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
 *$py.class
+
+# C extensions
 *.so
+
+# Distribution / packaging
 .Python
 build/
 develop-eggs/
@@ -30,69 +23,88 @@ wheels/
 *.egg-info/
 .installed.cfg
 *.egg
+MANIFEST
 
-# Virtual Environments
-venv/
-.venv/
-ENV/
-env/
-.env/
+# PyInstaller
+#  Usually these files are written by a PyInstaller script; see #1244
+#  *.spec
 
-# IDEs
-.vscode/
-.idea/
-*.swp
-*.swo
-*~
-.DS_Store
+# Fixtures
+#  *.json
+#  *.xml
+#  *.html
+#  *.yaml
+#  *.yml
+#  *.csv
 
-# Testing
-.pytest_cache/
-.coverage
-htmlcov/
-.tox/
-.hypothesis/
-*.cover
+# PyBuilder
+target/
 
-# Logs and Databases
-*.log
-*.sqlite
-*.db
-logs/
+# Jupyter Notebook
+.ipynb_checkpoints
 
-# Trading Bot Specific
-daily_trade_report_*.csv
-api_usage_log_*.csv
-audit_log_*.csv
-*.pkl
-*.pickle
+# IPython
+profile_default/
+ipython_config.py
 
-# Temporary Files
-*.tmp
-*.bak
-*.orig
+# pyenv
+.python-version
 
-# macOS
-.DS_Store
-.AppleDouble
-.LSOverride
+# celery beat schedule file
+celerybeat-schedule
 
-# Thumbnails
-._*
+# SageMath parsed files
+*.sage.py
 
-# Files that might appear in the root of a volume
-.DocumentRevisions-V100
-.fseventsd
-.Spotlight-V100
-.TemporaryItems
-.Trashes
-.VolumeIcon.icns
-.com.apple.timemachine.donotpresent
-
-# Directories potentially created on remote AFP share
-.AppleDB
-.AppleDesktop
-Network Trash Folder
-Temporary Items
-.apdisk
+# Environments
 .env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Spyder project settings
+.spyderproject
+.spyderworkspace
+
+# Rope project settings
+.ropeproject
+
+# mkdocs documentation
+/site
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre type checker
+.pyre/
+
+# pytype static type analyzer
+.pytype/
+
+# Cython debug symbols
+cython_debug/
+
+# C-generated files
+*.c
+*.h
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Node modules
+node_modules/
+.pnp
+.pnp.js
+
+# Frontend build artifacts
+frontend/dist/
+.vite/
